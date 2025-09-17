@@ -1,11 +1,15 @@
 """Excepciones del dominio."""
 
 from .base_exceptions import DomainException, EntityNotFoundError, ValidationError
-from .user_exceptions import UserNotFoundError, UserAlreadyExistsError, InvalidEmailError
+from .user_exceptions import (
+    InvalidEmailError,
+    UserAlreadyExistsError,
+    UserNotFoundError,
+)
 
 __all__ = [
     "DomainException",
-    "EntityNotFoundError", 
+    "EntityNotFoundError",
     "ValidationError",
     "UserNotFoundError",
     "UserAlreadyExistsError",

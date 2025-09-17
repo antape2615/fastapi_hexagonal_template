@@ -1,7 +1,6 @@
 """Configuración de logging estructurado."""
 
 import structlog
-from src.shared.config.settings import settings
 
 
 def configure_logging() -> None:
@@ -16,7 +15,7 @@ def configure_logging() -> None:
             structlog.processors.StackInfoRenderer(),
             structlog.processors.format_exc_info,
             structlog.processors.UnicodeDecoder(),
-            structlog.processors.JSONRenderer()
+            structlog.processors.JSONRenderer(),
         ],
         context_class=dict,
         logger_factory=structlog.stdlib.LoggerFactory(),
