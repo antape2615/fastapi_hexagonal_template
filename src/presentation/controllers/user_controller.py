@@ -1,7 +1,6 @@
 """Controlador para usuarios simplificado."""
 
-from typing import List
-from fastapi import APIRouter, HTTPException, Depends, Query
+from fastapi import APIRouter, HTTPException, Query
 from src.application.user_service import UserService
 from src.presentation.schemas import (
     UserCreateRequest,
@@ -16,15 +15,15 @@ logger = get_logger(__name__)
 
 class UserController:
     """Controlador para manejar las peticiones HTTP de usuarios."""
-    
+
     def __init__(self, user_service: UserService):
         self._user_service = user_service
         self.router = APIRouter(prefix="/users", tags=["users"])
         self._setup_routes()
-    
+
     def _setup_routes(self):
         """Configura las rutas del controlador."""
-        
+
         @self.router.post("/", response_model=UserResponse, status_code=201)
         async def create_user(user_data: UserCreateRequest):
             """Crea un nuevo usuario."""
@@ -38,7 +37,7 @@ class UserController:
             except Exception as e:
                 logger.error("Error al crear usuario", error=str(e))
                 raise HTTPException(status_code=400, detail=str(e))
-        
+
         @self.router.get("/{user_id}", response_model=UserResponse)
         async def get_user(user_id: str):
             """Obtiene un usuario por ID."""
@@ -51,18 +50,24 @@ class UserController:
                 if "no encontrado" in str(e).lower():
                     raise HTTPException(status_code=404, detail="Usuario no encontrado")
                 raise HTTPException(status_code=400, detail=str(e))
-        
+
         @self.router.get("/", response_model=UserListResponse)
         async def get_users(
-            skip: int = Query(0, ge=0, description="Número de usuarios a omitir"),
-            limit: int = Query(100, ge=1, le=1000, description="Número máximo de usuarios a retornar")
+            skip: int = Query(
+                0, ge=0, description="Número de usuarios a omitir"
+            ),
+            limit: int = Query(
+                100, ge=1, le=1000,
+                description="Número máximo de usuarios a retornar"
+            )
         ):
             """Obtiene todos los usuarios con paginación."""
             try:
                 logger.info("Obteniendo usuarios", skip=skip, limit=limit)
                 users = await self._user_service.get_all_users(skip=skip, limit=limit)
-                total = len(users)  # En una implementación real, esto vendría del repositorio
-                
+                # En una implementación real, esto vendría del repositorio
+                total = len(users)
+
                 return UserListResponse(
                     users=[self._entity_to_response(user) for user in users],
                     total=total,
@@ -70,9 +75,11 @@ class UserController:
                     limit=limit
                 )
             except Exception as e:
-                logger.error("Error al obtener usuarios", error=str(e))
+                logger.error(
+                    "Error al obtener usuarios", error=str(e)
+                )
                 raise HTTPException(status_code=400, detail=str(e))
-        
+
         @self.router.put("/{user_id}", response_model=UserResponse)
         async def update_user(user_id: str, user_data: UserUpdateRequest):
             """Actualiza un usuario."""
@@ -85,11 +92,15 @@ class UserController:
                 )
                 return self._entity_to_response(user)
             except Exception as e:
-                logger.error("Error al actualizar usuario", error=str(e), user_id=user_id)
+                logger.error(
+                    "Error al actualizar usuario",
+                    error=str(e),
+                    user_id=user_id
+                )
                 if "no encontrado" in str(e).lower():
                     raise HTTPException(status_code=404, detail="Usuario no encontrado")
                 raise HTTPException(status_code=400, detail=str(e))
-        
+
         @self.router.delete("/{user_id}", status_code=204)
         async def delete_user(user_id: str):
             """Elimina un usuario."""
@@ -99,11 +110,15 @@ class UserController:
                 if not success:
                     raise HTTPException(status_code=404, detail="Usuario no encontrado")
             except Exception as e:
-                logger.error("Error al eliminar usuario", error=str(e), user_id=user_id)
+                logger.error(
+                    "Error al eliminar usuario",
+                    error=str(e),
+                    user_id=user_id
+                )
                 if "no encontrado" in str(e).lower():
                     raise HTTPException(status_code=404, detail="Usuario no encontrado")
                 raise HTTPException(status_code=400, detail=str(e))
-        
+
         @self.router.patch("/{user_id}/activate", response_model=UserResponse)
         async def activate_user(user_id: str):
             """Activa un usuario."""
@@ -112,11 +127,15 @@ class UserController:
                 user = await self._user_service.activate_user(user_id)
                 return self._entity_to_response(user)
             except Exception as e:
-                logger.error("Error al activar usuario", error=str(e), user_id=user_id)
+                logger.error(
+                    "Error al activar usuario",
+                    error=str(e),
+                    user_id=user_id
+                )
                 if "no encontrado" in str(e).lower():
                     raise HTTPException(status_code=404, detail="Usuario no encontrado")
                 raise HTTPException(status_code=400, detail=str(e))
-        
+
         @self.router.patch("/{user_id}/deactivate", response_model=UserResponse)
         async def deactivate_user(user_id: str):
             """Desactiva un usuario."""
@@ -125,11 +144,15 @@ class UserController:
                 user = await self._user_service.deactivate_user(user_id)
                 return self._entity_to_response(user)
             except Exception as e:
-                logger.error("Error al desactivar usuario", error=str(e), user_id=user_id)
+                logger.error(
+                    "Error al desactivar usuario",
+                    error=str(e),
+                    user_id=user_id
+                )
                 if "no encontrado" in str(e).lower():
                     raise HTTPException(status_code=404, detail="Usuario no encontrado")
                 raise HTTPException(status_code=400, detail=str(e))
-    
+
     def _entity_to_response(self, user) -> UserResponse:
         """Convierte una entidad de usuario a un esquema de respuesta."""
         return UserResponse(

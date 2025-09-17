@@ -9,7 +9,7 @@ from .user_schemas import (
 
 __all__ = [
     "UserCreateRequest",
-    "UserUpdateRequest", 
+    "UserUpdateRequest",
     "UserResponse",
     "UserListResponse",
 ]

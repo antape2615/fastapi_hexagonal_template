@@ -8,8 +8,10 @@ from pydantic import BaseModel, EmailStr, Field
 class UserCreateRequest(BaseModel):
     """Esquema para crear un usuario."""
     email: EmailStr = Field(..., description="Email del usuario")
-    name: str = Field(..., min_length=2, max_length=100, description="Nombre del usuario")
-    
+    name: str = Field(
+        ..., min_length=2, max_length=100, description="Nombre del usuario"
+    )
+
     class Config:
         json_schema_extra = {
             "example": {
@@ -21,9 +23,11 @@ class UserCreateRequest(BaseModel):
 
 class UserUpdateRequest(BaseModel):
     """Esquema para actualizar un usuario."""
-    name: Optional[str] = Field(None, min_length=2, max_length=100, description="Nombre del usuario")
+    name: Optional[str] = Field(
+        None, min_length=2, max_length=100, description="Nombre del usuario"
+    )
     email: Optional[EmailStr] = Field(None, description="Email del usuario")
-    
+
     class Config:
         json_schema_extra = {
             "example": {
@@ -41,7 +45,7 @@ class UserResponse(BaseModel):
     is_active: bool = Field(..., description="Estado activo del usuario")
     created_at: datetime = Field(..., description="Fecha de creación")
     updated_at: datetime = Field(..., description="Fecha de última actualización")
-    
+
     class Config:
         from_attributes = True
         json_schema_extra = {
@@ -62,7 +66,7 @@ class UserListResponse(BaseModel):
     total: int = Field(..., description="Total de usuarios")
     skip: int = Field(..., description="Número de usuarios omitidos")
     limit: int = Field(..., description="Límite de usuarios por página")
-    
+
     class Config:
         json_schema_extra = {
             "example": {

@@ -1,7 +1,6 @@
 """Configuración de logging estructurado."""
 
 import structlog
-from src.shared.config.settings import settings
 
 
 def configure_logging() -> None:
