@@ -4,14 +4,15 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from src.presentation.api.app import create_app
-from src.infrastructure.database.connection import Base, get_db
-from src.infrastructure.database.models import UserModel
 
+from src.infrastructure.database.connection import Base, get_db
+from src.presentation.api.app import create_app
 
 # Base de datos de prueba en memoria
 SQLALCHEMY_DATABASE_URL = "sqlite:///./test.db"
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
@@ -48,7 +49,4 @@ def client(db_session):
 @pytest.fixture
 def sample_user_data():
     """Datos de ejemplo para un usuario."""
-    return {
-        "email": "test@example.com",
-        "name": "Usuario de Prueba"
-    }
+    return {"email": "test@example.com", "name": "Usuario de Prueba"}
